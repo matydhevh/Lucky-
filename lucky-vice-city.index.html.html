@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171326">
+<title>LUCKY — Vice City</title>
+<style>
+:root{--pink:#ff4e9b;--orange:#ff995c;--gold:#ffd16d}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(155deg,#29172f,#171326 58%,#30203c);color:white;font-family:Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px;background:linear-gradient(110deg,var(--pink),var(--orange));color:white;font-weight:900;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+input{background:#171326;color:white;border:1px solid #ffffff35;border-radius:10px;padding:13px;width:100%;outline:none}
+header{position:sticky;top:0;z-index:5;background:#171326ee;backdrop-filter:blur(12px);border-bottom:1px solid #ff4e9b55;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:1000;letter-spacing:3px;color:#ff69ad;text-shadow:0 0 15px #ff4e9b}
+.money{color:var(--gold);font-weight:900;background:#332840;border:1px solid #ffd16d55;border-radius:20px;padding:9px 12px}
+main{max-width:680px;margin:auto;padding:14px 13px 105px}
+h2{margin:10px 0 14px}h3{margin:8px 0}
+.small{font-size:12px;color:#c8b9d5;line-height:1.5}
+.panel{background:linear-gradient(145deg,#30243e,#211b31);border:1px solid #ffffff18;border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0003}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.center{text-align:center}.big{font-size:42px}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.item{background:#211a30;border:1px solid #ffffff20;border-radius:13px;padding:10px;text-align:center;min-width:0;overflow-wrap:anywhere}
+.item .emoji{font-size:30px}.item button{width:100%;margin-top:7px;padding:8px;font-size:12px}
+.rarity-0{border:1px solid #999;background:linear-gradient(145deg,#393939,#202027)}
+.rarity-1{border:1px solid #55c8ff;background:linear-gradient(145deg,#174c68,#20233a)}
+.rarity-2{border:1px solid #2878e8;background:linear-gradient(145deg,#173b83,#20203b)}
+.rarity-3{border:1px solid #b66bea;background:linear-gradient(145deg,#54266f,#251c3b)}
+.rarity-4{border:1px solid #f04a4a;background:linear-gradient(145deg,#762626,#291a30)}
+.rarity-5{border:1px solid #ffd43b;background:linear-gradient(145deg,#75601c,#292238)}
+.rarity-6{border:1px solid #aaa;background:linear-gradient(145deg,#09090c,#24202d);box-shadow:inset 0 0 22px #fff2,0 0 12px #aaa5}
+.slot{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
+.reel{height:100px;border:2px solid #ff8fba;border-radius:15px;background:linear-gradient(#352642,#171326);display:flex;align-items:center;justify-content:center;font-size:42px;overflow:hidden}
+.reel.spinning{animation:reel .12s linear infinite}
+@keyframes reel{0%{transform:translateY(-3px);filter:blur(1px)}50%{transform:translateY(3px);filter:blur(2px)}100%{transform:translateY(-3px);filter:blur(1px)}}
+.reel.win{animation:win .45s ease}
+@keyframes win{50%{transform:scale(1.12);filter:brightness(1.8)}}
+.primary{width:100%;font-size:17px;padding:16px}
+.secondary{background:#40344f}
+.danger{background:linear-gradient(110deg,#a52b59,#63254b)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;overflow-x:auto;background:#171326f5;border-top:1px solid #ff4e9b55;padding:7px;gap:5px}
+.tabs button{flex:1;min-width:55px;padding:10px 4px;background:#30263e;font-size:11px}
+.tabs button.active{background:linear-gradient(110deg,#ff4e9b,#ff995c)}
+#shade{position:fixed;inset:0;background:rgba(4,2,12,.94);backdrop-filter:blur(7px);z-index:30;display:none;align-items:center;justify-content:center;padding:12px}
+#shade.show{display:flex}
+.modal{width:min(100%,480px);max-height:94vh;overflow-y:auto;background:linear-gradient(145deg,#392746,#191426);border:1px solid #ff79b4aa;border-radius:20px;padding:17px;text-align:center;box-shadow:0 0 55px #ff4e9b55}
+.result{font-size:17px;font-weight:bold;margin:15px 0;line-height:1.5}
+#toast{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#33263f;border:1px solid #ff8cba;border-radius:12px;padding:12px 18px;z-index:90;display:none;max-width:90%;text-align:center}
+.roulette-shell{position:relative;margin:22px -4px 16px;overflow:hidden;border-radius:14px;background:#100d19;border:1px solid #ffffff30;padding:10px 0}
+.roulette-window{height:136px;overflow:hidden;position:relative}
+.roulette-track{height:100%;display:flex;align-items:stretch;gap:7px;will-change:transform}
+.roulette-card{width:102px;min-width:102px;height:116px;border:1px solid #ffffff30;border-radius:10px;background:#21192e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.roulette-card .emoji{font-size:37px}
+.roulette-card small{font-size:9px;color:#ddd}
+.roulette-card.r0{border-bottom:4px solid #999;background:#333}
+.roulette-card.r1{border-bottom:4px solid #55c8ff;background:#174c68}
+.roulette-card.r2{border-bottom:4px solid #2878e8;background:#173b83}
+.roulette-card.r3{border-bottom:4px solid #b66bea;background:#54266f}
+.roulette-card.r4{border-bottom:4px solid #f04a4a;background:#762626}
+.roulette-card.r5{border-bottom:4px solid #ffd43b;background:#75601c}
+.roulette-card.r6{border-bottom:4px solid #aaa;background:#09090c;box-shadow:inset 0 0 18px #fff2}
+.roulette-pointer{position:absolute;z-index:3;top:0;bottom:0;left:50%;width:3px;background:#ffdc76;box-shadow:0 0 12px #ffdc76;transform:translateX(-50%);pointer-events:none}
+.roulette-pointer:before{content:"";position:absolute;top:0;left:-6px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #ffdc76}
+.roulette-pointer:after{content:"";position:absolute;bottom:0;left:-6px;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #ffdc76}
+.factory-stat{background:#211a30;border:1px solid #ffffff20;border-radius:13px;padding:12px;text-align:center}
+.factory-stat strong{display:block;color:var(--gold);font-size:19px;margin-top:4px}
+.price-note{font-size:12px;color:#ffd16d;margin:8px 0 12px}
+#gameKeyboard{position:fixed;z-index:60;left:0;right:0;bottom:0;background:linear-gradient(160deg,#392746,#171326);border-top:2px solid #ff69ad;padding:12px 8px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -12px 35px #000b;display:none}
+#gameKeyboard.show{display:block}
+.keyboard-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.keyboard-head span{flex:1;font-weight:bold}
+.keyboard-preview{background:#171326;border:1px solid #ffffff35;border-radius:9px;padding:9px 12px;min-height:38px;overflow-wrap:anywhere;text-align:left}
+.keyrows{display:grid;gap:6px;margin:6px 0}
+.keyrow{display:flex;justify-content:center;gap:4px}
+.key{flex:1;min-width:0;padding:12px 1px;border-radius:8px;background:#594267;box-shadow:0 2px 0 #21152d;font-size:14px}
+.key.special{background:#8a477b;font-size:12px}
+.key.action{background:linear-gradient(110deg,#ff4e9b,#ff995c)}
+.keyboard-actions{display:flex;gap:8px;margin-top:8px}
+.keyboard-actions button{flex:1}
+#loadingScreen{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 40%,#49264e,#171326 65%);display:flex;align-items:center;justify-content:center;padding:25px;transition:opacity .5s ease,visibility .5s ease}
+#loadingScreen.done{opacity:0;visibility:hidden;pointer-events:none}
+.loading-content{width:min(100%,360px);text-align:center}
+.loading-logo{font-size:54px;font-weight:1000;letter-spacing:8px;color:#ff69ad;text-shadow:0 0 14px #ff4e9b,0 0 35px #ff4e9b;animation:logoPulse 1.5s ease-in-out infinite}
+@keyframes logoPulse{50%{transform:scale(1.06);text-shadow:0 0 25px #ff4e9b,0 0 55px #ff4e9b}}
+.loading-subtitle{color:#e9cadd;letter-spacing:3px;font-size:11px;margin:12px 0 36px}
+.loading-spinner{width:58px;height:58px;border:4px solid #ffffff20;border-top-color:#ff69ad;border-right-color:#ff995c;border-radius:50%;margin:0 auto 30px;animation:loadingSpin .8s linear infinite}
+@keyframes loadingSpin{to{transform:rotate(360deg)}}
+.loading-bar{height:9px;background:#ffffff20;border-radius:20px;overflow:hidden}
+#loadingProgress{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#ff4e9b,#ff995c,#ffd16d);box-shadow:0 0 14px #ff4e9b;transition:width .08s linear}
+.loading-percent{font-size:13px;color:#ffd16d;margin-top:12px;font-weight:bold}
+.loading-status{font-size:12px;color:#c8b9d5;margin-top:9px;min-height:18px}
+@media(max-width:370px){.grid{gap:6px}.item{padding:7px}.key{font-size:12px;padding:11px 0}.loading-logo{font-size:45px}}
+</style>
+</head>
+<body>
+<div id="loadingScreen"><div class="loading-content">
+<div class="loading-logo">LUCKY</div><div class="loading-subtitle">VICE CITY</div>
+<div class="loading-spinner"></div><div class="loading-bar"><div id="loadingProgress"></div></div>
+<div class="loading-percent" id="loadingPercent">0%</div><div class="loading-status" id="loadingStatus">Подготовка игры…</div>
+</div></div>
+
+<header><div class="logo">LUCKY</div><div class="money">🪙 <span id="money">0</span></div></header>
+<main>
+<section id="casino">
+<h2>🎰 Казино</h2>
+<div class="panel center">
+<div class="small">ТВОЯ УДАЧА НАЧИНАЕТСЯ ЗДЕСЬ</div>
+<div class="slot"><div class="reel" id="reel0">🍒</div><div class="reel" id="reel1">💎</div><div class="reel" id="reel2">🔮</div></div>
+<div class="row">
+<div class="item">🎟️ Бесплатные вращения<br><b id="freeSpins">10</b></div>
+<div class="item">💰 Цена вращения<br><b>100</b></div>
+</div>
+<p class="small">Пара — кейс своей редкости. Три одинаковых — кейс на ступень выше. Три семёрок — Secret-кейс. 🏦 Банкрот — списание 10% монет.</p>
+<button class="primary" id="spinBtn" onclick="spin()">КРУТИТЬ БАРАБАНЫ</button>
+</div>
+<div class="panel"><h3>Шансы выпадения</h3><div id="odds"></div></div>
+</section>
+
+<section id="cases" class="hidden"><h2>🎁 Кейсы</h2><div class="panel">
+<p class="small">Кейсы можно выиграть в казино. Уже собранные стикеры повторно не выпадают.</p>
+<div id="caseList" class="grid"></div>
+</div></section>
+
+<section id="collection" class="hidden"><h2>🖼️ Коллекция</h2><div class="panel">
+<div>Собрано: <b id="colCount">0</b>/1000</div>
+<input id="collectionSearch" placeholder="Поиск по редкости…" readonly autocomplete="off" style="margin-top:10px" onclick="openKeyboard('collectionSearch','Поиск по редкости','search')">
+<div id="collectionGrid" class="grid" style="margin-top:10px"></div>
+</div></section>
+
+<section id="factory" class="hidden"><h2>🏭 Фабрика</h2><div class="panel">
+<div class="row"><div class="factory-stat">Уровень<strong id="factoryLevel">1</strong></div><div class="factory-stat">Слоты<strong id="slotCount">3</strong></div></div>
+<div class="factory-stat" style="margin-top:9px">Твой доход в секунду<strong id="income">0 🪙</strong></div>
+<button class="primary" style="margin-top:12px" onclick="equipBest()">⚡ ЭКИПИРОВАТЬ ЛУЧШЕЕ</button>
+<p class="small">Автоматически поставит самые доходные скины из твоей коллекции. Один скин нельзя поставить в два слота.</p>
+<div id="factorySlots" class="grid" style="margin-top:12px"></div>
+<div class="panel" style="margin-top:14px"><h3>⬆️ Улучшить фабрику</h3>
+<p class="small">Каждый уровень увеличивает доход фабрики на 10%. Максимальный уровень — 20.</p>
+<div class="price-note" id="upgradePrice"></div><button id="upgradeBtn" style="width:100%" onclick="upgradeFactory()">Улучшить фабрику</button>
+</div>
+<div class="panel"><h3>➕ Дополнительный слот</h3>
+<p class="small">Новый слот позволяет поставить ещё один стикер и получать доход с него.</p>
+<div class="price-note" id="slotPrice"></div><button id="addSlotBtn" style="width:100%" onclick="addFactorySlot()">Купить слот</button>
+</div>
+<p class="small">Фабрика зарабатывает, пока игра открыта. Когда возвращаешься, можно забрать накопленный офлайн-доход — максимум за 30 дней.</p>
+</div></section>
+
+<section id="worlds" class="hidden"><h2>🌴 Миры</h2><div class="panel" id="worldList"></div></section>
+<section id="profile" class="hidden"><h2>👤 Профиль</h2><div class="panel center">
+<div class="big">🌴</div><h3>Игрок LUCKY</h3>
+<p>Монеты: <b id="profileMoney">0</b></p><p>Открыто миров: <b id="worldCount">1</b>/10</p><p>Стикеров: <b id="profileStickers">0</b></p><hr>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="openAdminLogin()">⚙️ Админ-панель</button>
+<p class="small" id="saveStatus">Автосохранение включено</p>
+</div></section>
+
+<section id="admin" class="hidden"><h2>⚙️ Админ-панель</h2><div class="panel">
+<div class="item" style="margin-bottom:12px"><b id="adminStatus">Обычный режим</b></div>
+<button class="primary" onclick="enableCheats()">РАСКРЫТЬ ВСЮ ИГРУ</button>
+<p class="small">Бесконечные монеты, вращения и кейсы. Все 10 миров открыты, фабрика максимального уровня с 20 слотами. Стикеры нужно получать самостоятельно.</p>
+<button class="danger" style="width:100%;margin-top:10px" onclick="disableCheats()">ВЫКЛЮЧИТЬ АДМИН-РЕЖИМ</button>
+<p class="small">При выключении восстановятся твои прежние открытые миры и настройки фабрики.</p>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="showTab('profile')">Назад</button>
+</div></section>
+</main>
+
+<nav class="tabs">
+<button class="active" onclick="showTab('casino',this)">🎰<br>Казино</button>
+<button onclick="showTab('cases',this)">🎁<br>Кейсы</button>
+<button onclick="showTab('collection',this)">🖼️<br>Коллекция</button>
+<button onclick="showTab('factory',this)">🏭<br>Фабрика</button>
+<button onclick="showTab('worlds',this)">🌍<br>Миры</button>
+<button onclick="showTab('profile',this)">👤<br>Профиль</button>
+</nav>
+
+<div id="shade"><div class="modal" id="modal"></div></div><div id="toast"></div>
+<div id="gameKeyboard">
+<div class="keyboard-head"><span id="keyboardTitle">Клавиатура</span><button class="secondary" id="keyboardCancel">Отмена</button></div>
+<div class="keyboard-preview" id="keyboardPreview"></div><div class="keyrows" id="keyboardRows"></div>
+<div class="keyboard-actions">
+<button class="secondary" id="keyboardLanguage">РУС</button><button class="secondary" id="keyboardSpace">Пробел</button>
+<button class="secondary" id="keyboardBack">⌫</button><button class="key action" id="keyboardDone">Готово ✓</button>
+</div></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SAVE_KEY="LUCKY_2_4_SAVE";
+const ADMIN_PASSWORD="110815qwerty";
+const SPIN_COST=100;
+let modalLocked=false,spinBusy=false,caseBusy=false,keyboardTarget=null,keyboardValue="",keyboardOriginal="",keyboardMode="",keyboardLanguage="EN",keyboardUpper=false,offlineShown=false;
+
+const rarities=[
+{name:"Uncommon",emoji:"🍒",chance:57,min:.2,max:.5,sellMin:5,sellMax:15},
+{name:"Rare",emoji:"💎",chance:24,min:.6,max:1.2,sellMin:20,sellMax:50},
+{name:"Super Rare",emoji:"🔮",chance:11,min:1.5,max:3,sellMin:60,sellMax:150},
+{name:"Epic",emoji:"👑",chance:5.5,min:4,max:8,sellMin:200,sellMax:500},
+{name:"Mythic",emoji:"🐉",chance:1.8,min:10,max:18,sellMin:2000,sellMax:5000},
+{name:"Legendary",emoji:"💠",chance:.6,min:25,max:40,sellMin:15000,sellMax:50000},
+{name:"Secret",emoji:"🌌",chance:.1,min:60,max:100,sellMin:100000,sellMax:500000}
+];
+
+const worlds=[
+["Лес","🌲",0],["Вулкан","🌋",1e5],["Лёд","❄️",1e7],
+["Пустыня","🏜️",1e9],["Океан","🌊",1e11],["Кибер-город","🌆",1e13],
+["Джунгли","🌴",1e14],["Небо","☁️",1e15],["Луна","🌙",5e15],["Космос","🚀",9e15]
+];
+
+const emojiPool=["✨","🦊","🐸","🦄","👾","🎃","🍀","🧿","🪐","🧸","🦋","🐙","🍉","🍓","🧩","🎭","🪄","🦖","🐲","🌈"];
+
+const slotSymbols=[
+{emoji:"🍒",name:"Вишни",rarity:0},{emoji:"💎",name:"Алмазы",rarity:1},
+{emoji:"🔮",name:"Сферы",rarity:2},{emoji:"👑",name:"Короны",rarity:3},
+{emoji:"🐉",name:"Драконы",rarity:4},{emoji:"💠",name:"Реликвии",rarity:5},
+{emoji:"7️⃣",name:"Семёрки",rarity:6}
+];
+
+/* 100 стикеров в каждом мире:
+   14 Uncommon, 14 Rare, 14 Super Rare,
+   14 Epic, 14 Mythic, 15 Legendary, 15 Secret.
+*/
+const rarityDistribution=[14,14,14,14,14,15,15];
+const allStickers=[];
+
+for(let id=0;id<1000;id++){
+ const world=Math.floor(id/100);
+ const localId=id%100;
+ let rarity=0;
+ let limit=0;
+
+ for(let r=0;r<rarityDistribution.length;r++){
+  limit+=rarityDistribution[r];
+  if(localId<limit){
+   rarity=r;
+   break;
+  }
+ }
+
+ allStickers.push({
+  id,
+  world,
+  emoji:emojiPool[(id*7+world*3)%emojiPool.length],
+  rarity
+ });
+}
+
+function freshState(){
+ return{
+  coins:0,
+  freeSpins:10,
+  cases:[0,0,0,0,0,0,0],
+  collection:[],
+  factory:{level:1,slots:[null,null,null]},
+  worlds:[true,false,false,false,false,false,false,false,false,false],
+  cheats:false,
+  adminBackup:null,
+  lastTime:Date.now(),
+  pendingOffline:0
+ }
+}
+
+let state=freshState();
+
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function floatRand(a,b){return Math.round((a+Math.random()*(b-a))*10)/10}
+function fmt(n){return Number(n||0).toLocaleString("ru-RU",{maximumFractionDigits:1})}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.style.display="none",2600)
+}
+
+function incomePerSecond(){
+ const base=state.factory.slots.reduce((sum,id)=>{
+  const sticker=state.collection.find(item=>item.id===id);
+  return sum+(sticker?Number(sticker.income)||0:0)
+ },0);
+ return base*(1+.1*((state.factory.level||1)-1))
+}
+
+function save(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(state));
+  if($("saveStatus"))$("saveStatus").textContent="Автосохранение включено ✓"
+ }catch(e){
+  toast("Не удалось сохранить прогресс")
+ }
+}
+
+function load(){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(raw){
+   const saved=JSON.parse(raw),defaults=freshState();
+   state={...defaults,...saved};
+   state.factory={...defaults.factory,...(saved.factory||{})};
+   state.factory.level=clamp(Number(state.factory.level)||1,1,20);
+   state.factory.slots=Array.isArray(state.factory.slots)?state.factory.slots.slice(0,20):[null,null,null];
+   while(state.factory.slots.length<3)state.factory.slots.push(null);
+
+   state.cases=Array.isArray(saved.cases)?saved.cases.slice(0,7):defaults.cases.slice();
+   while(state.cases.length<7)state.cases.push(0);
+
+   state.worlds=Array.isArray(saved.worlds)?saved.worlds.slice(0,10):defaults.worlds.slice();
+   while(state.worlds.length<10)state.worlds.push(false);
+
+   state.collection=Array.isArray(saved.collection)
+    ?saved.collection.filter((item,index,array)=>
+      item&&Number.isInteger(item.id)&&allStickers[item.id]&&
+      array.findIndex(other=>other&&other.id===item.id)===index
+     ).map(item=>{
+      const clean={...allStickers[item.id],...item};
+      clean.emoji=allStickers[item.id].emoji;
+      clean.world=allStickers[item.id].world;
+      clean.rarity=allStickers[item.id].rarity;
+      delete clean.name;
+      delete clean.mutated;
+      clean.income=Math.max(0,Number(clean.income)||0);
+      clean.sell=Math.max(0,Number(clean.sell)||0);
+      return clean
+     })
+    :[];
+
+   state.factory.slots=state.factory.slots.map(id=>
+    id!==null&&state.collection.some(item=>item.id===id)?id:null
+   );
+
+   state.coins=Math.max(0,Number(state.coins)||0);
+   state.freeSpins=Math.max(0,Number(state.freeSpins)||0);
+   state.cases=state.cases.map(n=>Math.max(0,Number(n)||0));
+   state.worlds=state.worlds.map(Boolean);
+   state.cheats=Boolean(state.cheats);
+   state.pendingOffline=Math.max(0,Number(state.pendingOffline)||0);
+
+   if(state.adminBackup){
+    state.adminBackup.worlds=Array.isArray(state.adminBackup.worlds)?state.adminBackup.worlds.slice(0,10):null;
+    state.adminBackup.factoryLevel=clamp(Number(state.adminBackup.factoryLevel)||1,1,20);
+    state.adminBackup.factorySlots=Array.isArray(state.adminBackup.factorySlots)?state.adminBackup.factorySlots.slice(0,20):[null,null,null]
+   }
+  }
+ }catch(error){
+  state=freshState()
+ }
+
+ const now=Date.now();
+ const previous=Number(state.lastTime)||now;
+ const elapsed=clamp((now-previous)/1000,0,30*86400);
+
+ if(!state.cheats&&elapsed>2)state.pendingOffline+=incomePerSecond()*elapsed;
+ state.lastTime=now;
+ save()
+}
+
+function totalWorlds(){return state.worlds.filter(Boolean).length}
+
+function showTab(id,button){
+ if(modalLocked||caseBusy||spinBusy)return;
+ document.querySelectorAll("main section").forEach(section=>section.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(item=>item.classList.remove("active"));
+
+ if(button)button.classList.add("active");
+ else{
+  const target=[...document.querySelectorAll(".tabs button")].find(item=>
+   item.getAttribute("onclick")?.includes("'"+id+"'")
+  );
+  if(target)target.classList.add("active")
+ }
+ render()
+}
+
+function render(){
+ $("money").textContent=state.cheats?"∞":fmt(state.coins);
+ $("freeSpins").textContent=state.cheats?"∞":state.freeSpins;
+ $("profileMoney").textContent=state.cheats?"∞":fmt(state.coins);
+ $("worldCount").textContent=totalWorlds();
+ $("profileStickers").textContent=state.collection.length;
+ $("colCount").textContent=state.collection.length;
+ $("factoryLevel").textContent=state.factory.level;
+ $("slotCount").textContent=state.factory.slots.length;
+ $("income").textContent=state.cheats?"∞":fmt(incomePerSecond())+" 🪙";
+ $("adminStatus").textContent=state.cheats?"Админ-режим включён ✓":"Админ-режим выключен";
+
+ renderOdds();
+ renderCases();
+ renderCollection();
+ renderFactory();
+ renderWorlds();
+ renderFactoryPrices()
+}
+
+function renderOdds(){
+ $("odds").innerHTML=rarities.map(item=>
+  `<div class="row small"><span>${item.emoji} ${item.name}</span><b>${item.chance}%</b></div>`
+ ).join("")
+}
+
+function renderCases(){
+ $("caseList").innerHTML=rarities.map((item,index)=>
+  `<div class="item rarity-${index}">
+   <div class="emoji">${item.emoji}</div>
+   <b>${item.name}</b>
+   <p>${state.cheats?"∞":state.cases[index]}</p>
+   <button onclick="openCase(${index})" ${!state.cheats&&state.cases[index]<=0?"disabled":""}>Открыть</button>
+  </div>`
+ ).join("")
+}
+
+function renderCollection(){
+ const query=$("collectionSearch").value.toLowerCase().trim();
+ const items=state.collection.filter(item=>
+  rarities[item.rarity].name.toLowerCase().includes(query)
+ );
+
+ $("collectionGrid").innerHTML=items.length?items.map(item=>`
+  <div class="item rarity-${item.rarity}">
+   <div class="emoji">${item.emoji}</div>
+   <p class="small">${rarities[item.rarity].name}</p>
+   <p class="small">Доход: ${fmt(item.income)}/сек</p>
+   <button onclick="sellSticker(${item.id})">Продать · ${fmt(item.sell)}</button>
+  </div>
+ `).join(""):'<p class="small">Пока нет стикеров. Попробуй открыть кейс!</p>'
+}
+
+function renderFactory(){
+ $("factorySlots").innerHTML=state.factory.slots.map((id,index)=>{
+  const sticker=state.collection.find(item=>item.id===id);
+  return `<div class="item">${sticker?`
+   <div class="emoji">${sticker.emoji}</div>
+   <p class="small">${fmt(sticker.income)}/сек</p>
+   <button class="secondary" onclick="removeFactory(${index})">Снять</button>
+  `:`
+   <div class="emoji">➕</div>
+   <b>Пустой слот</b>
+   <button onclick="chooseFactory(${index})">Поставить</button>
+  `}</div>`
+ }).join("")
+}
+
+function renderFactoryPrices(){
+ const level=state.factory.level;
+ const upgradeCost=10000*level;
+ const slots=state.factory.slots.length;
+ const slotCost=50000*slots;
+ const upgradeMax=level>=20;
+ const slotsMax=slots>=20;
+
+ $("upgradePrice").textContent=upgradeMax?"Достигнут максимальный уровень":`Стоимость улучшения: ${fmt(upgradeCost)} 🪙 · Уровень ${level} → ${level+1}`;
+ $("slotPrice").textContent=slotsMax?"Достигнут максимум — 20 слотов":`Стоимость нового слота: ${fmt(slotCost)} 🪙 · Будет слотов: ${slots+1}`;
+ $("upgradeBtn").disabled=upgradeMax||(!state.cheats&&state.coins<upgradeCost);
+ $("upgradeBtn").textContent=upgradeMax?"Максимальный уровень":`Улучшить за ${fmt(upgradeCost)} 🪙`;
+ $("addSlotBtn").disabled=slotsMax||(!state.cheats&&state.coins<slotCost);
+ $("addSlotBtn").textContent=slotsMax?"Максимум слотов":`Купить слот за ${fmt(slotCost)} 🪙`
+}
+
+function renderWorlds(){
+ $("worldList").innerHTML=worlds.map((world,index)=>
+  `<div class="panel" style="margin:8px 0">
+   <div class="row">
+    <div>
+     <b>${world[1]} ${world[0]}</b>
+     <div class="small">${index===0?"Начальный мир":"Стоимость: "+fmt(world[2])+" монет"}</div>
+     <div class="small">Стикеров: ${state.collection.filter(item=>item.world===index).length}/100</div>
+    </div>
+    <div style="text-align:right">
+     ${state.worlds[index]?"<b>Открыт ✓</b>":`<button onclick="unlockWorld(${index})">Открыть</button>`}
+    </div>
+   </div>
+  </div>`
+ ).join("")
+}
+
+function addCase(rarityIndex,count=1){
+ if(!state.cheats)state.cases[rarityIndex]+=count;
+ save();
+ render()
+}
+
+function spendCoins(amount){
+ if(state.cheats)return true;
+ if(state.coins<amount)return false;
+ state.coins-=amount;
+ return true
+}
+
+function chooseSymbolIndex(){
+ const roll=Math.random()*100;
+ let total=0;
+ for(let i=0;i<rarities.length;i++){
+  total+=rarities[i].chance;
+  if(roll<total)return i
+ }
+ return 0
+}
+
+function spinOutcome(){
+ const roll=Math.random()*100;
+
+ if(roll<1)return{type:"jackpot",symbols:[6,6,6]};
+
+ if(roll<6){
+  const symbol=rand(0,5);
+  return{type:"triple",symbols:[symbol,symbol,symbol]}
+ }
+
+ if(roll<28){
+  const symbol=chooseSymbolIndex();
+  let other=rand(0,6);
+  while(other===symbol)other=rand(0,6);
+  const first=rand(0,2);
+  const second=(first+1)%3;
+  const result=[other,other,other];
+  result[first]=symbol;
+  result[second]=symbol;
+  return{type:"pair",symbols:result,pairSymbol:symbol}
+ }
+
+ if(Math.random()<.12)return{type:"bankrupt",symbols:[7,7,7]};
+
+ let a=rand(0,6),b=rand(0,6),c=rand(0,6);
+ while(a===b||b===c||a===c){
+  b=rand(0,6);
+  c=rand(0,6)
+ }
+ return{type:"loss",symbols:[a,b,c]}
+}
+
+async function spin(){
+ if(spinBusy||modalLocked||caseBusy)return;
+
+ if(!state.cheats){
+  if(state.freeSpins>0)state.freeSpins--;
+  else if(!spendCoins(SPIN_COST)){
+   toast("Не хватает монет на вращение");
+   return
+  }
+ }
+
+ spinBusy=true;
+ $("spinBtn").disabled=true;
+ save();
+ render();
+
+ const outcome=spinOutcome();
+ const reels=[$("reel0"),$("reel1"),$("reel2")];
+
+ for(let i=0;i<3;i++){
+  reels[i].classList.remove("win");
+  reels[i].classList.add("spinning");
+  const duration=1000+i*550;
+  const start=Date.now();
+
+  while(Date.now()-start<duration){
+   reels[i].textContent=["🍒","💎","🔮","👑","🐉","💠","7️⃣","🏦"][rand(0,7)];
+   await wait(80)
+  }
+
+  reels[i].classList.remove("spinning");
+  reels[i].textContent=outcome.type==="bankrupt"?"🏦":slotSymbols[outcome.symbols[i]].emoji;
+  reels[i].classList.add("win")
+ }
+
+ let message="Ничего не выпало. Попробуй ещё раз.";
+
+ if(outcome.type==="pair"){
+  const rarity=outcome.pairSymbol;
+  addCase(rarity);
+  message=`🎁 Пара ${slotSymbols[rarity].emoji}! Получен ${rarities[rarity].name}-кейс!`
+ }
+
+ if(outcome.type==="triple"){
+  const rarity=Math.min(6,outcome.symbols[0]+1);
+  addCase(rarity);
+  message=`🔥 Три одинаковых! Получен ${rarities[rarity].name}-кейс!`
+ }
+
+ if(outcome.type==="jackpot"){
+  addCase(6);
+  message="🎉 ДЖЕКПОТ! Три семёрки — Secret-кейс!"
+ }
+
+ if(outcome.type==="bankrupt"){
+  const penalty=state.cheats?0:Math.floor(state.coins*.1);
+  if(!state.cheats)state.coins=Math.max(0,state.coins-penalty);
+  message=state.cheats?"🏦 БАНКРОТ! Ничего не выпало.":`🏦 БАНКРОТ! Списано 10% монет: ${fmt(penalty)} 🪙`
+ }
+
+ save();
+ render();
+ spinBusy=false;
+ $("spinBtn").disabled=false;
+
+ showModal(`<div class="big">${outcome.type==="bankrupt"?"🏦":outcome.symbols.map(index=>slotSymbols[index].emoji).join(" ")}</div><div class="result">${message}</div><button class="primary" onclick="closeModal()">Продолжить</button>`)
+}
+
+function showModal(html,lock=false){
+ $("modal").innerHTML=html;
+ $("shade").classList.add("show");
+ modalLocked=lock
+}
+
+function closeModal(){
+ if(caseBusy)return;
+ $("shade").classList.remove("show");
+ modalLocked=false
+}
+
+$("shade").addEventListener("click",event=>{
+ if(event.target===$("shade")&&!caseBusy)closeModal()
+});
+
+function collectOfflineEarnings(){
+ if(state.cheats)return;
+ const now=Date.now();
+ const previous=Number(state.lastTime)||now;
+ const elapsed=clamp((now-previous)/1000,0,30*86400);
+
+ if(elapsed>1){
+  const earned=incomePerSecond()*elapsed;
+  if(earned>0)state.pendingOffline+=earned
+ }
+
+ state.lastTime=now;
+ save();
+ if(state.pendingOffline>0)showOfflineReward()
+}
+
+function showOfflineReward(){
+ if(offlineShown||state.cheats||state.pendingOffline<=0||modalLocked||caseBusy)return;
+ offlineShown=true;
+ const amount=state.pendingOffline;
+
+ showModal(`
+  <div class="big">🏭💰</div>
+  <h2>С возвращением!</h2>
+  <div class="result">Пока тебя не было, фабрика заработала:</div>
+  <div style="font-size:30px;color:#ffd16d;font-weight:900;margin:18px 0">${fmt(amount)} 🪙</div>
+  <p class="small">Доход за время отсутствия сохранён. Забери свои монеты!</p>
+  <button class="primary" onclick="claimOfflineReward()">ЗАБРАТЬ</button>
+ `,true)
+}
+
+function claimOfflineReward(){
+ const amount=state.pendingOffline;
+
+ if(amount<=0){
+  $("shade").classList.remove("show");
+  modalLocked=false;
+  offlineShown=false;
+  return
+ }
+
+ state.coins+=amount;
+ state.pendingOffline=0;
+ state.lastTime=Date.now();
+ save();
+ render();
+
+ $("shade").classList.remove("show");
+ modalLocked=false;
+ offlineShown=false;
+ toast(`Зачислено ${fmt(amount)} монет!`)
+}
+
+function cardHTML(sticker){
+ return `<div class="roulette-card r${sticker.rarity}">
+  <div class="emoji">${sticker.emoji}</div>
+  <small>${rarities[sticker.rarity].name}</small>
+ </div>`
+}
+
+async function openCase(rarityIndex){
+ if(caseBusy||modalLocked||spinBusy)return;
+ if(!state.cheats&&state.cases[rarityIndex]<=0){
+  toast("Нет такого кейса");
+  return
+ }
+
+ const available=getAvailable(rarityIndex);
+
+ if(!available.length){
+  toast("Все стикеры этой редкости уже собраны. Кейс сохранён!");
+  return
+ }
+
+ if(!state.cheats)state.cases[rarityIndex]--;
+
+ const prize=available[rand(0,available.length-1)];
+ const sticker={
+  ...prize,
+  income:floatRand(rarities[rarityIndex].min,rarities[rarityIndex].max),
+  sell:rand(rarities[rarityIndex].sellMin,rarities[rarityIndex].sellMax)
+ };
+
+ if(state.collection.some(item=>item.id===sticker.id)){
+  toast("Этот стикер уже есть. Кейс не потрачен!");
+  if(!state.cheats)state.cases[rarityIndex]++;
+  save();
+  render();
+  return
+ }
+
+ state.collection.push(sticker);
+ save();
+ render();
+
+ caseBusy=true;
+ modalLocked=true;
+
+ const filler=Array.from({length:76},()=>
+  cardHTML(available[rand(0,available.length-1)])
+ ).join("");
+
+ showModal(`
+  <h3>🎁 ${rarities[rarityIndex].name} CASE</h3>
+  <div class="roulette-shell">
+   <div class="roulette-pointer"></div>
+   <div class="roulette-window">
+    <div class="roulette-track" id="track">${filler}</div>
+   </div>
+  </div>
+  <div id="rouletteStatus">Открываем кейс…</div>
+ `,true);
+
+ const track=$("track");
+ const windowElement=document.querySelector(".roulette-window");
+ const winIndex=67;
+
+ track.children[winIndex].outerHTML=cardHTML(sticker);
+
+ const cardWidth=102;
+ const gap=7;
+ const center=windowElement.clientWidth/2;
+ const distance=winIndex*(cardWidth+gap)+cardWidth/2-center;
+
+ track.style.transition="none";
+ track.style.transform="translateX(0px)";
+ await wait(100);
+
+ track.style.transition="transform 8.5s cubic-bezier(.08,.75,.1,1)";
+ track.style.transform=`translateX(-${distance}px)`;
+ await wait(8600);
+
+ $("rouletteStatus").textContent="Стикер найден!";
+
+ $("modal").innerHTML=`
+  <h3>🎉 ТВОЙ СТИКЕР!</h3>
+  <div class="item rarity-${sticker.rarity}" style="margin:18px auto;max-width:220px">
+   <div class="emoji" style="font-size:65px">${sticker.emoji}</div>
+   <p>${rarities[sticker.rarity].name}</p>
+   <p class="small">Доход: ${fmt(sticker.income)} монет/сек</p>
+   <p class="small">Продажа: ${fmt(sticker.sell)}</p>
+  </div>
+  <button class="primary" onclick="finishCase()">Забрать</button>
+ `;
+
+ caseBusy=false
+}
+
+function finishCase(){
+ $("shade").classList.remove("show");
+ modalLocked=false;
+ caseBusy=false;
+ render()
+}
+
+function getAvailable(rarityIndex){
+ const owned=new Set(state.collection.map(item=>item.id));
+ return allStickers.filter(sticker=>
+  sticker.rarity===rarityIndex&&!owned.has(sticker.id)
+ )
+}
+
+function sellSticker(id){
+ const index=state.collection.findIndex(item=>item.id===id);
+ if(index<0)return;
+
+ if(state.factory.slots.includes(id)){
+  toast("Сначала сними стикер с фабрики");
+  return
+ }
+
+ const sticker=state.collection[index];
+ state.coins+=sticker.sell;
+ state.collection.splice(index,1);
+ save();
+ render();
+ toast("Стикер продан. Теперь его снова можно выбить!")
+}
+
+function chooseFactory(slot){
+ const choices=state.collection.filter(item=>
+  !state.factory.slots.includes(item.id)
+ );
+
+ if(!choices.length){
+  toast("Нет свободных стикеров для установки");
+  return
+ }
+
+ showModal(`
+  <h3>Выбери стикер для фабрики</h3>
+  <div class="grid">
+   ${choices.map(item=>`
+    <div class="item rarity-${item.rarity}">
+     <div class="emoji">${item.emoji}</div>
+     <p class="small">${fmt(item.income)} монет/сек</p>
+     <button onclick="putFactory(${slot},${item.id})">Поставить</button>
+    </div>
+   `).join("")}
+  </div>
+  <button class="secondary" style="width:100%;margin-top:12px" onclick="closeModal()">Отмена</button>
+ `)
+}
+
+function putFactory(slot,id){
+ const sticker=state.collection.find(item=>item.id===id);
+ if(!sticker){
+  closeModal();
+  toast("Стикер не найден");
+  return
+ }
+
+ if(state.factory.slots.some((value,index)=>value===id&&index!==slot)){
+  toast("Этот стикер уже стоит в другом слоте");
+  return
+ }
+
+ state.factory.slots[slot]=id;
+ closeModal();
+ save();
+ render()
+}
+
+function removeFactory(slot){
+ state.factory.slots[slot]=null;
+ save();
+ render()
+}
+
+function equipBest(){
+ if(!state.collection.length){
+  toast("Сначала получи стикеры из кейсов");
+  return
+ }
+
+ const best=state.collection.slice()
+  .sort((a,b)=>(Number(b.income)||0)-(Number(a.income)||0))
+  .slice(0,state.factory.slots.length);
+
+ state.factory.slots=Array.from(
+  {length:state.factory.slots.length},
+  (_,index)=>best[index]?best[index].id:null
+ );
+
+ save();
+ render();
+
+ const total=best.reduce((sum,item)=>sum+(Number(item.income)||0),0);
+ toast(`Экипировано ${best.length} лучших скинов! Доход: ${fmt(total*(1+.1*(state.factory.level-1)))}/сек`)
+}
+
+function upgradeFactory(){
+ const level=state.factory.level;
+ if(level>=20){
+  toast("Достигнут максимальный уровень");
+  return
+ }
+
+ const cost=10000*level;
+ if(!spendCoins(cost)){
+  toast(`Нужно ещё ${fmt(cost-state.coins)} монет`);
+  return
+ }
+
+ state.factory.level++;
+ save();
+ render();
+ toast(`Фабрика улучшена до ${state.factory.level} уровня!`)
+}
+
+function addFactorySlot(){
+ const count=state.factory.slots.length;
+ if(count>=20){
+  toast("Максимум 20 слотов");
+  return
+ }
+
+ const cost=50000*count;
+ if(!spendCoins(cost)){
+  toast(`Нужно ещё ${fmt(cost-state.coins)} монет`);
+  return
+ }
+
+ state.factory.slots.push(null);
+ save();
+ render();
+ toast(`Новый слот куплен! Теперь слотов: ${state.factory.slots.length}`)
+}
+
+function unlockWorld(index){
+ if(state.worlds[index])return;
+ const cost=worlds[index][2];
+
+ if(!spendCoins(cost)){
+  toast(`Не хватает ${fmt(cost-state.coins)} монет`);
+  return
+ }
+
+ state.worlds[index]=true;
+ save();
+ render();
+ toast("Мир открыт!")
+}
+
+function openAdminLogin(){
+ showModal(`
+  <h3>🔐 Вход администратора</h3>
+  <input id="adminPass" type="text" placeholder="Нажми, чтобы ввести пароль" readonly autocomplete="off" onclick="openKeyboard('adminPass','Пароль администратора','admin')">
+  <button class="primary" style="width:100%;margin-top:10px" onclick="checkAdmin()">Войти</button>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="closeModal()">Отмена</button>
+ `)
+}
+
+function checkAdmin(){
+ const value=$("adminPass")?.value||"";
+ if(value!==ADMIN_PASSWORD){
+  toast("Неверный пароль");
+  return
+ }
+
+ closeModal();
+ showTab("admin");
+ toast("Добро пожаловать!")
+}
+
+function enableCheats(){
+ if(!state.cheats){
+  state.adminBackup={
+   worlds:[...state.worlds],
+   factoryLevel:state.factory.level,
+   factorySlots:[...state.factory.slots]
+  }
+ }
+
+ state.cheats=true;
+ state.worlds=worlds.map(()=>true);
+ state.factory.level=20;
+
+ while(state.factory.slots.length<20)state.factory.slots.push(null);
+
+ state.pendingOffline=0;
+ state.lastTime=Date.now();
+
+ save();
+ render();
+ toast("Админ-режим включён!")
+}
+
+function disableCheats(){
+ if(!state.cheats){
+  toast("Админ-режим уже выключен");
+  return
+ }
+
+ const backup=state.adminBackup;
+
+ if(backup&&Array.isArray(backup.worlds)){
+  state.worlds=backup.worlds.slice(0,10);
+  state.factory.level=clamp(Number(backup.factoryLevel)||1,1,20);
+  state.factory.slots=Array.isArray(backup.factorySlots)?backup.factorySlots.slice(0,20):[null,null,null]
+ }else{
+  state.worlds=[true,false,false,false,false,false,false,false,false,false];
+  state.factory.level=1;
+  state.factory.slots=[null,null,null]
+ }
+
+ while(state.factory.slots.length<3)state.factory.slots.push(null);
+
+ state.factory.slots=state.factory.slots.map(id=>
+  id!==null&&state.collection.some(item=>item.id===id)?id:null
+ );
+
+ state.cheats=false;
+ state.adminBackup=null;
+ state.lastTime=Date.now();
+ state.pendingOffline=0;
+
+ save();
+ render();
+ toast("Админ-режим выключен!")
+}
+
+/* КЛАВИАТУРА */
+function openKeyboard(targetId,title,mode){
+ const target=$(targetId);
+ if(!target)return;
+
+ keyboardTarget=target;
+ keyboardOriginal=target.value||"";
+ keyboardValue=keyboardOriginal;
+ keyboardMode=mode;
+ keyboardLanguage="EN";
+ keyboardUpper=mode!=="admin";
+
+ $("keyboardTitle").textContent=title;
+ $("gameKeyboard").classList.add("show");
+ buildKeyboard();
+ updateKeyboardPreview()
+}
+
+function buildKeyboard(){
+ const root=$("keyboardRows");
+ root.innerHTML="";
+
+ const layouts={
+  EN:["1234567890","qwertyuiop","asdfghjkl","zxcvbnm"],
+  RU:["1234567890","йцукенгшщзх","фывапролджэ","ячсмитьбю"]
+ };
+
+ layouts[keyboardLanguage].forEach((letters,rowIndex)=>{
+  const row=document.createElement("div");
+  row.className="keyrow";
+
+  if(rowIndex===3){
+   const shift=document.createElement("button");
+   shift.type="button";
+   shift.className="key special";
+   shift.textContent=keyboardUpper?"⇧":"⇩";
+   shift.onclick=()=>{
+    keyboardUpper=!keyboardUpper;
+    buildKeyboard()
+   };
+   row.append(shift)
+  }
+
+  [...letters].forEach(letter=>{
+   const button=document.createElement("button");
+   button.type="button";
+   button.className="key";
+   button.textContent=keyboardUpper?letter.toUpperCase():letter.toLowerCase();
+   button.onclick=()=>{
+    if(keyboardValue.length>=64)return;
+    keyboardValue+=button.textContent;
+    updateKeyboardPreview()
+   };
+   row.append(button)
+  });
+
+  if(rowIndex===3){
+   const del=document.createElement("button");
+   del.type="button";
+   del.className="key special";
+   del.textContent="⌫";
+   del.onclick=keyboardDelete;
+   row.append(del)
+  }
+
+  root.append(row)
+ });
+
+ $("keyboardLanguage").textContent=keyboardLanguage==="EN"?"РУС":"ENG"
+}
+
+function updateKeyboardPreview(){
+ $("keyboardPreview").textContent=keyboardValue||" ";
+ if(keyboardTarget&&keyboardMode==="search")keyboardTarget.value=keyboardValue
+}
+
+function keyboardDelete(){
+ keyboardValue=keyboardValue.slice(0,-1);
+ updateKeyboardPreview()
+}
+
+function closeKeyboard(saveValue){
+ if(!keyboardTarget)return;
+
+ if(saveValue){
+  keyboardTarget.value=keyboardValue.trim();
+  if(keyboardMode==="search")renderCollection()
+ }else{
+  keyboardTarget.value=keyboardOriginal;
+  if(keyboardMode==="search")renderCollection()
+ }
+
+ $("gameKeyboard").classList.remove("show");
+ keyboardTarget=null;
+ keyboardValue="";
+ keyboardOriginal="";
+ keyboardMode=""
+}
+
+$("keyboardLanguage").onclick=()=>{
+ keyboardLanguage=keyboardLanguage==="EN"?"RU":"EN";
+ buildKeyboard()
+};
+
+$("keyboardSpace").onclick=()=>{
+ keyboardValue+=" ";
+ updateKeyboardPreview()
+};
+
+$("keyboardBack").onclick=keyboardDelete;
+$("keyboardCancel").onclick=()=>closeKeyboard(false);
+
+$("keyboardDone").onclick=()=>{
+ const mode=keyboardMode;
+ const value=keyboardValue.trim();
+ closeKeyboard(true);
+
+ if(mode==="admin"){
+  if(value===ADMIN_PASSWORD){
+   closeModal();
+   showTab("admin");
+   toast("Добро пожаловать!")
+  }else{
+   toast("Неверный пароль")
+  }
+ }
+};
+
+function offlineTick(){
+ if(state.cheats||document.visibilityState==="hidden")return;
+
+ const amount=incomePerSecond();
+
+ if(amount>0){
+  state.coins+=amount;
+  state.lastTime=Date.now();
+  save();
+  render()
+ }else{
+  state.lastTime=Date.now()
+ }
+}
+
+function startLoadingScreen(){
+ const screen=$("loadingScreen");
+ const progress=$("loadingProgress");
+ const percent=$("loadingPercent");
+ const status=$("loadingStatus");
+
+ const duration=10000;
+ const start=Date.now();
+
+ const messages=[
+  [0,"Подготовка игры…"],
+  [2000,"Загрузка миров…"],
+  [4000,"Подготовка коллекции…"],
+  [6000,"Запуск фабрики…"],
+  [8000,"Почти готово…"]
+ ];
+
+ const timer=setInterval(()=>{
+  const elapsed=Date.now()-start;
+  const value=Math.min(100,elapsed/duration*100);
+
+  progress.style.width=value+"%";
+  percent.textContent=Math.floor(value)+"%";
+
+  let currentMessage=messages[0][1];
+  for(const entry of messages){
+   if(elapsed>=entry[0])currentMessage=entry[1]
+  }
+
+  status.textContent=currentMessage;
+
+  if(elapsed>=duration){
+   clearInterval(timer);
+   progress.style.width="100%";
+   percent.textContent="100%";
+   status.textContent="Готово!";
+
+   setTimeout(()=>{
+    screen.classList.add("done");
+    setTimeout(()=>{
+     screen.style.display="none";
+     if(state.pendingOffline>0)showOfflineReward()
+    },550)
+   },150)
+  }
+ },40)
+}
+
+function init(){
+ load();
+ render();
+ startLoadingScreen();
+ setInterval(offlineTick,1000);
+
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")collectOfflineEarnings();
+  else{
+   state.lastTime=Date.now();
+   save()
+  }
+ });
+
+ window.addEventListener("pagehide",()=>{
+  state.lastTime=Date.now();
+  save()
+ });
+
+ window.addEventListener("pageshow",()=>{
+  if(document.visibilityState==="visible")collectOfflineEarnings()
+ })
+}
+
+init();
+</script>
+</body>
+</html>
